@@ -1,179 +1,111 @@
-const form = document.querySelector("#biogasForm");
-const errorMessage = document.querySelector("#errorMessage");
-const numberFormat = new Intl.NumberFormat("en-NG", {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2
+import { DEFAULTS, calculate, validateInputs } from './calculations.js';
+
+const $ = (selector) => document.querySelector(selector);
+const form = $('#biogasForm');
+const errorMessage = $('#errorMessage');
+const fmt = new Intl.NumberFormat('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const whole = new Intl.NumberFormat('en-NG', { maximumFractionDigits: 0 });
+let latest = null;
+let latestInputs = null;
+
+const inputMap = {
+  feed: 'feed', moisture: 'moisture', vsTs: 'vsTs', methaneYield: 'yield',
+  methanePercent: 'methane', efficiencyPercent: 'efficiency', dilution: 'dilution',
+  hrt: 'hrt', solidsTarget: 'solidsTarget', availabilityPercent: 'availability',
+  parasiticPercent: 'parasitic'
+};
+function readInputs() {
+  return Object.fromEntries(Object.entries(inputMap).map(([key, id]) => {
+    const value = document.getElementById(id).value;
+    return [key, value.trim() === '' ? NaN : Number(value)];
+  }));
+}
+function put(id, value) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = value;
+}
+function renderChart(r) {
+  const bars = [
+    { label: 'Biogas', value: r.biogasM3PerDay, unit: 'm³/day', cls: 'gas-bar' },
+    { label: 'Methane', value: r.methaneM3PerDay, unit: 'm³/day', cls: 'methane-bar' },
+    { label: 'Gross electricity', value: r.grossElectricityKWhPerDay, unit: 'kWh/day', cls: 'power-bar' },
+    { label: 'Net electricity', value: r.netElectricityKWhPerDay, unit: 'kWh/day', cls: 'net-bar' }
+  ];
+  const maxGas = Math.max(r.biogasM3PerDay, 0.000001);
+  const maxPower = Math.max(r.grossElectricityKWhPerDay, 0.000001);
+  $('#energyChart').innerHTML = bars.map((bar, index) => {
+    const scale = index < 2 ? maxGas : maxPower;
+    const width = Math.max(0, Math.min(100, bar.value / scale * 100));
+    return `<div class="chart-row"><div class="chart-row-head"><span>${bar.label}</span><strong>${fmt.format(bar.value)} <small>${bar.unit}</small></strong></div><div class="track" role="meter" aria-label="${bar.label}" aria-valuemin="0" aria-valuemax="${fmt.format(scale)}" aria-valuenow="${fmt.format(bar.value)}"><div class="bar ${bar.cls}" style="width:${width}%"></div></div><div class="scale"><span>0</span><span>${fmt.format(scale)} ${bar.unit}</span></div></div>`;
+  }).join('') + '<div class="chart-caption">Gas-volume bars share an m³/day scale; electricity bars share a kWh/day scale. Compare values only within the same unit group.</div>';
+}
+function render(r) {
+  const outputs = {
+    tsResult: fmt.format(r.totalSolids), vsResult: fmt.format(r.volatileSolids),
+    biogasResult: fmt.format(r.biogasM3PerDay), methaneResult: fmt.format(r.methaneM3PerDay),
+    energyResult: fmt.format(r.energyKWhPerDay), electricityResult: fmt.format(r.netElectricityKWhPerDay),
+    grossElectricityResult: fmt.format(r.grossElectricityKWhPerDay),
+    annualResult: whole.format(r.annualElectricity), volumeResult: fmt.format(r.digesterVolume),
+    olrResult: fmt.format(r.olr), waterResult: whole.format(r.targetWater),
+    operatingDaysResult: fmt.format(r.annualOperatingDays)
+  };
+  Object.entries(outputs).forEach(([id, value]) => put(id, value));
+  renderChart(r);
+}
+function calculateAndRender() {
+  const d = readInputs();
+  const error = validateInputs(d);
+  if (error) { errorMessage.textContent = error; return false; }
+  try {
+    latestInputs = d;
+    latest = calculate(d);
+    render(latest);
+    errorMessage.textContent = '';
+    put('modelStatus', 'MODEL UPDATED');
+    return true;
+  } catch (error) {
+    errorMessage.textContent = error.message || 'Unable to calculate these inputs.';
+    put('modelStatus', 'CHECK INPUTS');
+    return false;
+  }
+}
+function summaryText() {
+  if (!latest) return '';
+  const r = latest, d = latestInputs;
+  return `BioGen calculation summary\nWet cow dung: ${fmt.format(d.feed)} kg/day\nMoisture: ${fmt.format(d.moisture)}%\nTotal solids: ${fmt.format(r.totalSolids)} kg/day\nVolatile solids: ${fmt.format(r.volatileSolids)} kg/day\nBiogas: ${fmt.format(r.biogasM3PerDay)} m³/day\nMethane: ${fmt.format(r.methaneM3PerDay)} m³/day\nMethane energy: ${fmt.format(r.energyKWhPerDay)} kWh/day\nGross electricity: ${fmt.format(r.grossElectricityKWhPerDay)} kWh/day\nNet electricity: ${fmt.format(r.netElectricityKWhPerDay)} kWh/day\nAnnual net electricity: ${fmt.format(r.annualElectricity)} kWh/year\nEstimated digester working volume: ${fmt.format(r.digesterVolume)} m³\nOrganic loading rate: ${fmt.format(r.olr)} kg VS/m³·day\nWater required to reach target solids: ${fmt.format(r.targetWater)} kg/day\n\nEducational screening estimate only; not a validated plant design.`;
+}
+form.addEventListener('submit', event => { event.preventDefault(); calculateAndRender(); });
+$('#resetButton').addEventListener('click', () => {
+  Object.entries(inputMap).forEach(([key, id]) => { document.getElementById(id).value = DEFAULTS[key]; });
+  calculateAndRender();
 });
-
-let energyChart;
-
-function getInputValues() {
-  return {
-    feed: Number(document.querySelector("#feed").value),
-    moisture: Number(document.querySelector("#moisture").value),
-    vsTs: Number(document.querySelector("#vsTs").value),
-    methaneYield: Number(document.querySelector("#yield").value),
-    methanePercent: Number(document.querySelector("#methane").value),
-    efficiencyPercent: Number(document.querySelector("#efficiency").value)
-  };
-}
-
-function validateInputs(data) {
-  const values = Object.values(data);
-  if (!values.every(Number.isFinite)) {
-    return "Enter a valid number in every field.";
-  }
-  if (data.feed <= 0) return "Wet cow-dung feed must be greater than zero.";
-  if (data.moisture < 0 || data.moisture > 100) return "Moisture must be between 0 and 100%.";
-  if (data.vsTs < 0 || data.vsTs > 100) return "VS/TS must be between 0 and 100%.";
-  if (data.methaneYield <= 0) return "Methane yield must be greater than zero.";
-  if (data.methanePercent <= 0 || data.methanePercent > 100) return "Methane content must be above 0% and no more than 100%.";
-  if (data.efficiencyPercent <= 0 || data.efficiencyPercent > 100) return "Electrical efficiency must be above 0% and no more than 100%.";
-  return "";
-}
-
-function calculateBiogas(data) {
-  const totalSolids = data.feed * (1 - data.moisture / 100);
-  const volatileSolids = totalSolids * (data.vsTs / 100);
-  const methaneM3PerDay = volatileSolids * data.methaneYield;
-  const biogasM3PerDay = methaneM3PerDay / (data.methanePercent / 100);
-  const energyKWhPerDay = methaneM3PerDay * 9.97;
-  const electricityKWhPerDay = energyKWhPerDay * (data.efficiencyPercent / 100);
-
-  return {
-    totalSolids,
-    volatileSolids,
-    methaneM3PerDay,
-    biogasM3PerDay,
-    energyKWhPerDay,
-    electricityKWhPerDay
-  };
-}
-
-function showResults(results) {
-  const outputMap = {
-    tsResult: results.totalSolids,
-    vsResult: results.volatileSolids,
-    biogasResult: results.biogasM3PerDay,
-    methaneResult: results.methaneM3PerDay,
-    energyResult: results.energyKWhPerDay,
-    electricityResult: results.electricityKWhPerDay
-  };
-
-  for (const [elementId, value] of Object.entries(outputMap)) {
-    document.getElementById(elementId).textContent = numberFormat.format(value);
-  }
-
-  updateChart(results);
-}
-
-function updateChart(results) {
-  const canvas = document.getElementById("energyChart");
-  if (!canvas || typeof Chart === "undefined") return;
-
-  // The outputs have different units, so each bar is plotted against its own
-  // vertical axis rather than comparing unlike quantities on one scale.
-  const chartData = {
-    labels: ["Methane volume", "Potential electricity"],
-    datasets: [
-      {
-        label: "Methane (m³/day)",
-        data: [results.methaneM3PerDay, null],
-        yAxisID: "yMethane",
-        backgroundColor: "#9bc9a8",
-        borderColor: "#6da982",
-        borderWidth: 1,
-        borderRadius: 8,
-        maxBarThickness: 76
-      },
-      {
-        label: "Electricity (kWh/day)",
-        data: [null, results.electricityKWhPerDay],
-        yAxisID: "yElectricity",
-        backgroundColor: "#19734d",
-        borderColor: "#12583b",
-        borderWidth: 1,
-        borderRadius: 8,
-        maxBarThickness: 76
-      }
-    ]
-  };
-
-  const options = {
-    responsive: true,
-    maintainAspectRatio: false,
-    interaction: { mode: "index", intersect: false },
-    plugins: {
-      legend: {
-        display: true,
-        position: "bottom",
-        labels: { usePointStyle: true, boxWidth: 8, color: "#52645a", font: { size: 10 } }
-      },
-      tooltip: {
-        callbacks: {
-          label: context => context.raw == null ? "" : `${context.dataset.label}: ${numberFormat.format(context.raw)}`
-        }
-      }
-    },
-    scales: {
-      yMethane: {
-        type: "linear",
-        position: "left",
-        beginAtZero: true,
-        title: { display: true, text: "Methane (m³/day)", color: "#52645a", font: { size: 10, weight: "600" } },
-        grid: { color: "#edf1ed" },
-        ticks: { color: "#708078", font: { size: 10 } }
-      },
-      yElectricity: {
-        type: "linear",
-        position: "right",
-        beginAtZero: true,
-        title: { display: true, text: "Electricity (kWh/day)", color: "#52645a", font: { size: 10, weight: "600" } },
-        grid: { drawOnChartArea: false },
-        ticks: { color: "#708078", font: { size: 10 } }
-      },
-      x: {
-        grid: { display: false },
-        ticks: { color: "#52645a", font: { size: 10 } }
-      }
-    }
-  };
-
-  if (energyChart) {
-    energyChart.data = chartData;
-    energyChart.options = options;
-    energyChart.update();
-    return;
-  }
-
-  energyChart = new Chart(canvas, { type: "bar", data: chartData, options });
-}
-
-function runCalculation() {
-  const data = getInputValues();
-  const validationError = validateInputs(data);
-
-  if (validationError) {
-    errorMessage.textContent = validationError;
-    return;
-  }
-
-  errorMessage.textContent = "";
-  const results = calculateBiogas(data);
-  showResults(results);
-}
-
-form.addEventListener("submit", event => {
-  event.preventDefault();
-  runCalculation();
+$('#exportButton').addEventListener('click', () => {
+  if (!calculateAndRender()) return;
+  const d = latestInputs, r = latest;
+  const rows = [
+    ['Parameter', 'Value', 'Unit'], ['Wet cow dung', d.feed, 'kg/day'], ['Moisture', d.moisture, '%'],
+    ['VS/TS', d.vsTs, '%'], ['Methane yield', d.methaneYield, 'm³ CH4/kg VS'],
+    ['Methane fraction', d.methanePercent, '%'], ['Electrical efficiency', d.efficiencyPercent, '%'],
+    ['Plant availability', d.availabilityPercent, '%'], ['Parasitic load', d.parasiticPercent, '%'],
+    ['Added water', d.dilution, 'kg/day'], ['Retention time', d.hrt, 'days'],
+    ['Total solids', r.totalSolids, 'kg/day'], ['Volatile solids', r.volatileSolids, 'kg/day'],
+    ['Biogas', r.biogasM3PerDay, 'm³/day'], ['Methane', r.methaneM3PerDay, 'm³/day'],
+    ['Methane energy', r.energyKWhPerDay, 'kWh/day'], ['Gross electricity', r.grossElectricityKWhPerDay, 'kWh/day'],
+    ['Net electricity', r.netElectricityKWhPerDay, 'kWh/day'], ['Annual net electricity', r.annualElectricity, 'kWh/year'],
+    ['Estimated digester volume', r.digesterVolume, 'm³'], ['Organic loading rate', r.olr, 'kg VS/m³·day'],
+    ['Water to target slurry solids', r.targetWater, 'kg/day']
+  ];
+  const csv = rows.map(row => row.map(value => `"${String(value).replaceAll('"', '""')}"`).join(',')).join('\r\n');
+  const blob = new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'biogen-calculation-report.csv';
+  document.body.appendChild(a); a.click(); a.remove(); window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
-
-form.addEventListener("reset", () => {
-  window.setTimeout(() => {
-    errorMessage.textContent = "";
-    runCalculation();
-  }, 0);
+$('#printButton').addEventListener('click', () => { if (calculateAndRender()) window.print(); });
+$('#copyButton').addEventListener('click', async () => {
+  if (!calculateAndRender()) return;
+  try { await navigator.clipboard.writeText(summaryText()); put('copyStatus', 'Copied to clipboard.'); }
+  catch { put('copyStatus', 'Clipboard access unavailable. Use Export CSV instead.'); }
 });
-
-// Display the demonstration calculation when the page first loads.
-runCalculation();
+form.querySelectorAll('input').forEach(input => input.addEventListener('input', calculateAndRender));
+calculateAndRender();

@@ -1,153 +1,47 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="BioGen is an educational cow-dung biogas and energy estimation tool.">
-  <meta name="theme-color" content="#123b2e">
-  <meta name="application-name" content="BioGen">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="BioGen">
-  <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="icon" type="image/png" sizes="192x192" href="/icons/biogen-192.png">
-  <link rel="apple-touch-icon" href="/icons/biogen-192.png">
-  <title>BioGen | Biogas & Energy Estimator</title>
-  <link rel="stylesheet" href="/styles.css">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script src="/app.js" defer></script>
-  <script>
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("/sw.js").catch((error) => {
-          console.warn("BioGen offline support could not be enabled:", error);
-        });
-      });
-    }
-
-    let deferredInstallPrompt;
-    const installButton = document.getElementById("installButton");
-
-    window.addEventListener("beforeinstallprompt", (event) => {
-      event.preventDefault();
-      deferredInstallPrompt = event;
-      installButton.hidden = false;
-    });
-
-    installButton.addEventListener("click", async () => {
-      if (!deferredInstallPrompt) return;
-      deferredInstallPrompt.prompt();
-      await deferredInstallPrompt.userChoice;
-      deferredInstallPrompt = null;
-      installButton.hidden = true;
-    });
-
-    window.addEventListener("appinstalled", () => {
-      installButton.hidden = true;
-      deferredInstallPrompt = null;
-    });
-  </script>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="BioGen — a practical biogas process and energy estimation workspace for students and early-stage project teams.">
+  <meta name="theme-color" content="#102b24"><meta name="application-name" content="BioGen"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BioGen">
+  <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="/icons/biogen-192.png"><link rel="apple-touch-icon" href="/icons/biogen-192.png">
+  <title>BioGen — Biogas Design & Energy Studio</title><link rel="stylesheet" href="/styles.css"><script type="module" src="/app.js"></script>
 </head>
 <body>
-  <header class="site-header">
-    <a class="brand" href="#" aria-label="BioGen home"><span class="brand-mark">B</span><span>BioGen</span></a>
-    <div class="header-actions">
-      <span class="header-tag">CHEMICAL ENGINEERING • STUDENT EDITION</span>
-      <button class="install-button" id="installButton" type="button" hidden>
-        <span aria-hidden="true">↓</span> Install app
-      </button>
-    </div>
-  </header>
-
-  <main class="container">
-    <section class="hero">
-      <div>
-        <p class="eyebrow">RENEWABLE ENERGY EXPLORER</p>
-        <h1>Turn organic waste<br><span>into useful energy.</span></h1>
-        <p class="hero-copy">Explore how cow-dung feedstock can be converted into biogas and estimate its potential energy output using transparent engineering calculations.</p>
-      </div>
-      <div class="hero-art" aria-hidden="true">
-        <div class="sun"></div><div class="plant plant-one"></div><div class="plant plant-two"></div>
-        <div class="digester"><div class="gas-dome"></div><div class="digester-body"><span></span></div><div class="pipe"></div></div>
-        <div class="ground"></div>
-      </div>
-    </section>
-
-    <section class="section-heading">
-      <div><p class="eyebrow">01 / INPUT DATA</p><h2>Feedstock & process assumptions</h2></div>
-      <span class="assumption-pill">Editable assumptions</span>
-    </section>
-
-    <section class="workspace">
-      <form id="biogasForm" class="panel input-panel">
-        <div class="panel-title"><span class="step-number">1</span><div><h3>Feedstock information</h3><p>Enter the daily cow-dung feed and its properties.</p></div></div>
-
-        <label for="feed">Wet cow dung <span>(kg/day)</span></label>
-        <input id="feed" name="feed" type="number" min="0.01" step="any" value="1000" required>
-
-        <div class="field-grid">
-          <div><label for="moisture">Moisture content <span>(%)</span></label><input id="moisture" name="moisture" type="number" min="0" max="100" step="any" value="80" required></div>
-          <div><label for="vsTs">VS / TS ratio <span>(%)</span></label><input id="vsTs" name="vsTs" type="number" min="0" max="100" step="any" value="80" required></div>
-        </div>
-
-        <div class="panel-divider"></div>
-        <div class="panel-title compact"><span class="step-number secondary">2</span><div><h3>Digestion & energy assumptions</h3><p>Use measured or literature-supported values where possible.</p></div></div>
-
-        <label for="yield">Methane yield <span>(m³ CH₄ / kg VS)</span></label>
-        <input id="yield" name="yield" type="number" min="0.001" step="any" value="0.20" required>
-
-        <div class="field-grid">
-          <div><label for="methane">Methane in biogas <span>(%)</span></label><input id="methane" name="methane" type="number" min="0.1" max="100" step="any" value="60" required></div>
-          <div><label for="efficiency">Electrical efficiency <span>(%)</span></label><input id="efficiency" name="efficiency" type="number" min="0.1" max="100" step="any" value="35" required></div>
-        </div>
-
-        <div class="notice"><strong>Model note:</strong> Default values are illustrative assumptions, not measured cow-dung data. Replace them with laboratory results or suitable references for research use.</div>
-        <button class="primary-button" type="submit">Calculate production <span aria-hidden="true">→</span></button>
-        <button class="reset-button" type="reset" id="resetButton">Restore demonstration values</button>
-        <p id="errorMessage" class="error-message" role="alert" aria-live="polite"></p>
-      </form>
-
-      <section class="panel results-panel" aria-labelledby="resultsTitle">
-        <div class="panel-title"><span class="step-number">3</span><div><h3 id="resultsTitle">Estimated production</h3><p>Results update when you calculate.</p></div></div>
-        <div class="metric-grid">
-          <article class="metric-card"><span>Total solids</span><strong id="tsResult">200.00</strong><small>kg/day</small></article>
-          <article class="metric-card"><span>Volatile solids</span><strong id="vsResult">160.00</strong><small>kg/day</small></article>
-          <article class="metric-card featured"><span>Biogas production</span><strong id="biogasResult">53.33</strong><small>m³/day</small></article>
-          <article class="metric-card"><span>Methane production</span><strong id="methaneResult">32.00</strong><small>m³ CH₄/day</small></article>
-          <article class="metric-card"><span>Energy content</span><strong id="energyResult">319.04</strong><small>kWh/day</small></article>
-          <article class="metric-card featured"><span>Potential electricity</span><strong id="electricityResult">111.66</strong><small>kWh/day</small></article>
-        </div>
-        <div class="chart-wrap">
-          <div class="chart-heading"><div><h3>Daily methane & electricity output</h3><p>Live estimate from your inputs. Each bar uses its own unit scale.</p></div><span class="chart-dot"></span></div>
-          <canvas id="energyChart" role="img" aria-label="Dual-axis bar chart showing methane volume in cubic metres per day and potential electricity in kilowatt-hours per day"></canvas>
-          <p class="chart-footnote">Methane is shown as gas volume (m³/day); electricity is shown as electrical energy (kWh/day). The two vertical axes keep the different units separate.</p>
-        </div>
-      </section>
-    </section>
-
-    <section class="section-heading process-heading">
-      <div><p class="eyebrow">02 / PROCESS OVERVIEW</p><h2>How the system works</h2></div>
-    </section>
-    <section class="process-grid">
-      <article class="process-card"><span>01</span><div class="process-icon">♧</div><h3>Feedstock preparation</h3><p>Cow dung is collected, checked and mixed with water as required to prepare a suitable slurry.</p></article>
-      <article class="process-card"><span>02</span><div class="process-icon">◉</div><h3>Anaerobic digestion</h3><p>Microorganisms break down biodegradable material in an oxygen-free digester.</p></article>
-      <article class="process-card"><span>03</span><div class="process-icon">⌁</div><h3>Biogas treatment</h3><p>Gas may require moisture and hydrogen-sulfide removal, with appropriate monitoring and safeguards.</p></article>
-      <article class="process-card"><span>04</span><div class="process-icon">ϟ</div><h3>Energy use</h3><p>Suitable biogas equipment can convert the methane energy into useful heat or electricity.</p></article>
-    </section>
-
-    <section class="method-note">
-      <div><p class="eyebrow">ENGINEERING TRANSPARENCY</p><h2>What the model calculates</h2></div>
-      <div class="equations">
-        <p><strong>Total solids:</strong> TS = wet feed × (1 − moisture fraction)</p>
-        <p><strong>Volatile solids:</strong> VS = TS × (VS/TS fraction)</p>
-        <p><strong>Methane:</strong> CH₄ volume = VS × assumed methane yield</p>
-        <p><strong>Biogas:</strong> biogas volume = methane volume ÷ methane fraction</p>
-        <p><strong>Energy:</strong> methane volume × 9.97 kWh/m³</p>
-        <p><strong>Electricity:</strong> energy content × electrical efficiency</p>
-      </div>
-    </section>
-  </main>
-
-  <footer><strong>BioGen</strong><span>Educational estimation tool • Not a plant design specification</span></footer>
-</body>
-</html>
+<header class="site-header"><a class="brand" href="#top" aria-label="BioGen home"><img src="/icons/biogen-192.png" alt="" width="38" height="38"><span>BioGen<span class="brand-period">.</span></span></a><nav class="top-nav"><a href="#workspace">Studio</a><a href="#process">Process</a><a href="#method">Method</a></nav><div class="header-actions"><span class="live-status"><i></i> <span id="modelStatus">MODEL READY</span></span><button class="install-button" id="installButton" type="button" hidden>↓ &nbsp;Install app</button></div></header>
+<main class="container" id="top">
+<section class="hero"><div class="hero-content"><p class="eyebrow">RENEWABLE ENERGY • ENGINEERING WORKSPACE</p><h1>Waste has potential.<br><em>Let's quantify it.</em></h1><p class="hero-copy">A practical workspace to explore cow-dung biogas production, estimate energy recovery and understand the process metrics behind a small-scale system.</p><div class="hero-actions"><a class="hero-cta" href="#workspace">Open calculation studio <span>↗</span></a><span class="hero-note">EDUCATIONAL MODEL · VERSION 2.1</span></div></div><div class="hero-visual" aria-hidden="true"><div class="visual-orbit orbit-one"></div><div class="visual-orbit orbit-two"></div><div class="visual-core"><span>CH₄</span><small>BIOGAS</small></div><div class="orbit-label label-a">ORGANIC INPUT</div><div class="orbit-label label-b">CLEANER ENERGY</div><div class="visual-leaf leaf-a">✳</div><div class="visual-leaf leaf-b">✳</div></div><div class="hero-bottom"><span>01 / FEEDSTOCK TO ENERGY</span><span>BUILT FOR LEARNING & EXPLORATION</span></div></section>
+<section class="section-heading" id="workspace"><div><p class="eyebrow">01 — CALCULATION STUDIO</p><h2>Set your process basis</h2><p class="section-sub">Adjust the inputs and calculate a transparent first-pass estimate.</p></div><span class="assumption-pill">Editable model assumptions</span></section>
+<div class="workspace">
+<form id="biogasForm" class="panel input-panel" novalidate>
+ <div class="panel-heading"><div class="panel-icon">01</div><div><h3>Feedstock characterisation</h3><p>Daily wet feed and laboratory properties.</p></div></div>
+ <label for="feed">Wet cow dung <span>kg/day</span></label><input id="feed" type="number" min="0.01" step="any" value="1000" required>
+ <div class="field-grid"><div><label for="moisture">Moisture content <span>%</span></label><input id="moisture" type="number" min="0" max="100" step="any" value="80" required></div><div><label for="vsTs">VS / TS ratio <span>%</span></label><input id="vsTs" type="number" min="0" max="100" step="any" value="80" required></div></div>
+ <div class="divider"></div><div class="panel-heading"><div class="panel-icon muted-icon">02</div><div><h3>Digestion & gas quality</h3><p>Use test data or cited assumptions where possible.</p></div></div>
+ <label for="yield">Methane yield <span>m³ CH₄ / kg VS</span></label><input id="yield" type="number" min="0.000001" step="any" value="0.20" required>
+ <div class="field-grid"><div><label for="methane">Methane in biogas <span>%</span></label><input id="methane" type="number" min="0.01" max="100" step="any" value="60" required></div><div><label for="efficiency">Electrical efficiency <span>%</span></label><input id="efficiency" type="number" min="0.01" max="100" step="any" value="35" required></div></div>
+ <div class="divider"></div><div class="panel-heading"><div class="panel-icon muted-icon">03</div><div><h3>Digester sizing indicators</h3><p>Optional process assumptions for screening.</p></div></div>
+ <div class="field-grid"><div><label for="dilution">Added water <span>kg/day</span></label><input id="dilution" type="number" min="0" step="any" value="0" required></div><div><label for="hrt">Retention time <span>days</span></label><input id="hrt" type="number" min="1" max="365" step="any" value="30" required></div></div>
+ <label for="solidsTarget">Target slurry total solids <span>% (for water estimate)</span></label><input id="solidsTarget" type="number" min="1" max="25" step="any" value="10" required>
+ <div class="field-grid"><div><label for="availability">Plant availability <span>% of year</span></label><input id="availability" type="number" min="0" max="100" step="any" value="90" required></div><div><label for="parasitic">Parasitic load <span>% of gross power</span></label><input id="parasitic" type="number" min="0" max="99.99" step="any" value="8" required></div></div>
+ <div class="notice"><strong>Assumption check.</strong> Defaults are illustrative, not measured cow-dung data. Slurry volume assumes a density of approximately 1,000 kg/m³. Digester volume is a preliminary working-volume estimate only.</div>
+ <button class="primary-button" type="submit">Run calculations <span>→</span></button><div class="button-row"><button class="secondary-button" type="button" id="resetButton">↺ Restore defaults</button><button class="secondary-button" type="button" id="exportButton">↓ Export CSV</button><button class="secondary-button" type="button" id="printButton">Print report</button></div><p id="errorMessage" class="error-message" role="alert" aria-live="polite"></p>
+</form>
+<section class="results-column" aria-labelledby="resultsTitle"><div class="results-top"><div><p class="eyebrow">LIVE MODEL OUTPUT</p><h2 id="resultsTitle">Your estimated performance</h2></div><span class="result-badge"><i></i> CALCULATED</span></div>
+ <div class="metric-grid"><article class="metric-card"><span>Total solids</span><strong id="tsResult">200.00</strong><small>kg/day</small></article><article class="metric-card"><span>Volatile solids</span><strong id="vsResult">160.00</strong><small>kg/day</small></article><article class="metric-card highlight"><span>Total biogas</span><strong id="biogasResult">53.33</strong><small>m³/day</small></article><article class="metric-card"><span>Methane produced</span><strong id="methaneResult">32.00</strong><small>m³ CH₄/day</small></article><article class="metric-card"><span>Methane energy</span><strong id="energyResult">319.04</strong><small>kWh/day</small></article><article class="metric-card"><span>Gross electricity</span><strong id="grossElectricityResult">111.66</strong><small>kWh/day · before plant loads</small></article><article class="metric-card highlight"><span>Net electricity</span><strong id="electricityResult">102.73</strong><small>kWh/day · after parasitic load</small></article></div>
+ <div class="chart-card"><div class="chart-heading"><div><p class="eyebrow">OUTPUT VISUALISATION</p><h3>Daily energy pathway</h3><p>Calculated gas and electricity values, each shown with its own scale.</p></div><span class="chart-mark">↗</span></div><div id="energyChart" class="chart-area" role="img" aria-label="Bar chart of methane volume and potential electricity output"></div><div class="chart-legend"><span><i class="legend-gas"></i>Gas volume · m³/day</span><span><i class="legend-power"></i>Electricity · kWh/day</span></div></div>
+ <div class="insight-grid"><article><span class="insight-label">ANNUAL ELECTRICITY</span><strong id="annualResult">33,747</strong><small>kWh/year · adjusted for plant availability</small></article><article><span class="insight-label">ESTIMATED DIGESTER VOLUME</span><strong id="volumeResult">30.00</strong><small>m³ working volume · HRT basis</small></article><article><span class="insight-label">ORGANIC LOADING RATE</span><strong id="olrResult">5.33</strong><small>kg VS/m³·day · screening estimate</small></article><article><span class="insight-label">WATER TO TARGET SLURRY</span><strong id="waterResult">1,000</strong><small>kg/day · based on target TS</small></article><article><span class="insight-label">ANNUAL OPERATING DAYS</span><strong id="operatingDaysResult">328.50</strong><small>days/year · availability assumption</small></article></div>
+ <div class="result-actions"><button class="text-button" type="button" id="copyButton">Copy result summary ↗</button><span id="copyStatus" aria-live="polite"></span></div>
+</section></div>
+<section class="process-section" id="process"><div class="section-heading"><div><p class="eyebrow">02 — PROCESS OVERVIEW</p><h2>From organic matter to usable energy</h2><p class="section-sub">A simplified view of the conversion pathway.</p></div></div><div class="process-grid"><article class="process-card"><span>01</span><div class="process-symbol">⌁</div><h3>Feedstock preparation</h3><p>Characterise the dung, remove unsuitable contaminants and prepare a pumpable slurry.</p></article><article class="process-card"><span>02</span><div class="process-symbol">◉</div><h3>Anaerobic digestion</h3><p>Microorganisms convert biodegradable organic matter in an oxygen-free environment.</p></article><article class="process-card"><span>03</span><div class="process-symbol">⌇</div><h3>Gas conditioning</h3><p>Biogas may need moisture and hydrogen-sulfide management before energy use.</p></article><article class="process-card"><span>04</span><div class="process-symbol">ϟ</div><h3>Energy conversion</h3><p>A suitable conversion unit can turn methane energy into electricity and useful heat.</p></article></div></section>
+<section class="method-section" id="method"><div><p class="eyebrow">03 — MODEL TRANSPARENCY</p><h2>Equations behind the estimate</h2><p class="section-sub">The application exposes its calculation basis instead of presenting results as a black box.</p></div><div class="equation-list"><p><b>Total solids</b><code>TS = wet feed × (1 − moisture fraction)</code></p><p><b>Volatile solids</b><code>VS = TS × (VS/TS fraction)</code></p><p><b>Methane volume</b><code>CH₄ = VS × methane yield</code></p><p><b>Biogas volume</b><code>Biogas = CH₄ ÷ methane fraction</code></p><p><b>Methane energy</b><code>Energy = CH₄ × 9.97 kWh/m³</code></p><p><b>Gross electricity</b><code>Gross = methane energy × electrical efficiency</code></p><p><b>Net electricity</b><code>Net = gross electricity × (1 − parasitic load)</code></p><p><b>Annual net electricity</b><code>Annual = net daily electricity × 365 × availability fraction</code></p><p><b>Working volume</b><code>Volume ≈ (wet feed + added water) ÷ 1,000 × HRT</code></p><p><b>Organic loading</b><code>OLR = VS ÷ working volume</code></p></div></section>
+<div class="disclaimer"><b>Engineering note</b><p>BioGen is an educational screening calculator, not a validated digester design package. It does not model biodegradability, inhibition, temperature, gas losses, parasitic loads, start-up behaviour or equipment constraints. The methane heating value and default yields are approximate. Use laboratory characterisation, traceable references and qualified engineering review before any real-world design or implementation. Gas systems require appropriate safety controls.</p></div>
+</main><footer><a class="footer-brand" href="#top">BioGen<span>.</span></a><span>Biogas & energy estimation studio · Educational use</span><span>VERSION 2.1</span></footer>
+<script>
+if ('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(e=>console.warn('Offline support unavailable',e)));
+let deferredInstallPrompt=null;const installButton=document.getElementById('installButton');
+window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstallPrompt=event;if(installButton)installButton.hidden=false;});
+installButton?.addEventListener('click',async()=>{if(!deferredInstallPrompt)return;deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;installButton.hidden=true;});
+window.addEventListener('appinstalled',()=>{if(installButton)installButton.hidden=true;deferredInstallPrompt=null;});
+</script>
+</body></html>

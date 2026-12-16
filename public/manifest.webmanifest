@@ -1,37 +1,18 @@
 {
   "id": "/",
-  "name": "BioGen \u2014 Biogas & Energy Estimator",
+  "name": "BioGen — Biogas Design & Energy Studio",
   "short_name": "BioGen",
-  "description": "An educational tool for estimating biogas production and energy potential from cow-dung feedstock.",
+  "description": "A practical educational workspace for estimating cow-dung biogas production, energy recovery and digester screening indicators.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#f5f8f5",
-  "theme_color": "#123b2e",
-  "categories": [
-    "education",
-    "utilities",
-    "productivity"
-  ],
+  "orientation": "any",
+  "background_color": "#f5f7f4",
+  "theme_color": "#102b24",
+  "categories": ["education", "utilities", "productivity"],
   "icons": [
-    {
-      "src": "/icons/biogen-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/icons/biogen-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/icons/biogen-maskable-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    }
+    {"src":"/icons/biogen-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"/icons/biogen-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+    {"src":"/icons/biogen-maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
   ]
 }
