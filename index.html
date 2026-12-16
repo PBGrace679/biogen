@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="BioGen is an educational cow-dung biogas and energy estimation tool.">
+  <meta name="theme-color" content="#123b2e">
+  <title>BioGen | Biogas & Energy Estimator</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="BioGen home"><span class="brand-mark">B</span><span>BioGen</span></a>
+    <span class="header-tag">CHEMICAL ENGINEERING • STUDENT EDITION</span>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">RENEWABLE ENERGY EXPLORER</p>
+        <h1>Turn organic waste<br><span>into useful energy.</span></h1>
+        <p class="hero-copy">Explore how cow-dung feedstock can be converted into biogas and estimate its potential energy output using transparent engineering calculations.</p>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="sun"></div><div class="plant plant-one"></div><div class="plant plant-two"></div>
+        <div class="digester"><div class="gas-dome"></div><div class="digester-body"><span></span></div><div class="pipe"></div></div>
+        <div class="ground"></div>
+      </div>
+    </section>
+
+    <section class="section-heading">
+      <div><p class="eyebrow">01 / INPUT DATA</p><h2>Feedstock & process assumptions</h2></div>
+      <span class="assumption-pill">Editable assumptions</span>
+    </section>
+
+    <section class="workspace">
+      <form id="biogasForm" class="panel input-panel">
+        <div class="panel-title"><span class="step-number">1</span><div><h3>Feedstock information</h3><p>Enter the daily cow-dung feed and its properties.</p></div></div>
+
+        <label for="feed">Wet cow dung <span>(kg/day)</span></label>
+        <input id="feed" name="feed" type="number" min="0.01" step="any" value="1000" required>
+
+        <div class="field-grid">
+          <div><label for="moisture">Moisture content <span>(%)</span></label><input id="moisture" name="moisture" type="number" min="0" max="100" step="any" value="80" required></div>
+          <div><label for="vsTs">VS / TS ratio <span>(%)</span></label><input id="vsTs" name="vsTs" type="number" min="0" max="100" step="any" value="80" required></div>
+        </div>
+
+        <div class="panel-divider"></div>
+        <div class="panel-title compact"><span class="step-number secondary">2</span><div><h3>Digestion & energy assumptions</h3><p>Use measured or literature-supported values where possible.</p></div></div>
+
+        <label for="yield">Methane yield <span>(m³ CH₄ / kg VS)</span></label>
+        <input id="yield" name="yield" type="number" min="0.001" step="any" value="0.20" required>
+
+        <div class="field-grid">
+          <div><label for="methane">Methane in biogas <span>(%)</span></label><input id="methane" name="methane" type="number" min="0.1" max="100" step="any" value="60" required></div>
+          <div><label for="efficiency">Electrical efficiency <span>(%)</span></label><input id="efficiency" name="efficiency" type="number" min="0.1" max="100" step="any" value="35" required></div>
+        </div>
+
+        <div class="notice"><strong>Model note:</strong> Default values are illustrative assumptions, not measured cow-dung data. Replace them with laboratory results or suitable references for research use.</div>
+        <button class="primary-button" type="submit">Calculate production <span aria-hidden="true">→</span></button>
+        <button class="reset-button" type="reset" id="resetButton">Restore demonstration values</button>
+        <p id="errorMessage" class="error-message" role="alert" aria-live="polite"></p>
+      </form>
+
+      <section class="panel results-panel" aria-labelledby="resultsTitle">
+        <div class="panel-title"><span class="step-number">3</span><div><h3 id="resultsTitle">Estimated production</h3><p>Results update when you calculate.</p></div></div>
+        <div class="metric-grid">
+          <article class="metric-card"><span>Total solids</span><strong id="tsResult">200.00</strong><small>kg/day</small></article>
+          <article class="metric-card"><span>Volatile solids</span><strong id="vsResult">160.00</strong><small>kg/day</small></article>
+          <article class="metric-card featured"><span>Biogas production</span><strong id="biogasResult">53.33</strong><small>m³/day</small></article>
+          <article class="metric-card"><span>Methane production</span><strong id="methaneResult">32.00</strong><small>m³ CH₄/day</small></article>
+          <article class="metric-card"><span>Energy content</span><strong id="energyResult">319.04</strong><small>kWh/day</small></article>
+          <article class="metric-card featured"><span>Potential electricity</span><strong id="electricityResult">111.66</strong><small>kWh/day</small></article>
+        </div>
+        <div class="chart-wrap">
+          <div class="chart-heading"><div><h3>Energy breakdown</h3><p>Estimated daily energy, before plant parasitic loads.</p></div><span class="chart-dot"></span></div>
+          <canvas id="energyChart" role="img" aria-label="Bar chart showing energy content and potential electricity"></canvas>
+        </div>
+      </section>
+    </section>
+
+    <section class="section-heading process-heading">
+      <div><p class="eyebrow">02 / PROCESS OVERVIEW</p><h2>How the system works</h2></div>
+    </section>
+    <section class="process-grid">
+      <article class="process-card"><span>01</span><div class="process-icon">♧</div><h3>Feedstock preparation</h3><p>Cow dung is collected, checked and mixed with water as required to prepare a suitable slurry.</p></article>
+      <article class="process-card"><span>02</span><div class="process-icon">◉</div><h3>Anaerobic digestion</h3><p>Microorganisms break down biodegradable material in an oxygen-free digester.</p></article>
+      <article class="process-card"><span>03</span><div class="process-icon">⌁</div><h3>Biogas treatment</h3><p>Gas may require moisture and hydrogen-sulfide removal, with appropriate monitoring and safeguards.</p></article>
+      <article class="process-card"><span>04</span><div class="process-icon">ϟ</div><h3>Energy use</h3><p>Suitable biogas equipment can convert the methane energy into useful heat or electricity.</p></article>
+    </section>
+
+    <section class="method-note">
+      <div><p class="eyebrow">ENGINEERING TRANSPARENCY</p><h2>What the model calculates</h2></div>
+      <div class="equations">
+        <p><strong>Total solids:</strong> TS = wet feed × (1 − moisture fraction)</p>
+        <p><strong>Volatile solids:</strong> VS = TS × (VS/TS fraction)</p>
+        <p><strong>Methane:</strong> CH₄ volume = VS × assumed methane yield</p>
+        <p><strong>Biogas:</strong> biogas volume = methane volume ÷ methane fraction</p>
+        <p><strong>Energy:</strong> methane volume × 9.97 kWh/m³</p>
+        <p><strong>Electricity:</strong> energy content × electrical efficiency</p>
+      </div>
+    </section>
+  </main>
+
+  <footer><strong>BioGen</strong><span>Educational estimation tool • Not a plant design specification</span></footer>
+</body>
+</html>
