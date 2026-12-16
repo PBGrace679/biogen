@@ -123,3 +123,8 @@ biogen-main/
 - Add hydraulic retention time and organic loading calculations when supporting data is available
 - Add report export
 - Add a process flow diagram and gas-treatment educational module
+
+
+### Daily output graph
+
+The results panel includes a live dual-axis bar graph for estimated methane volume (m³/day) and potential electricity (kWh/day). The graph updates whenever the user recalculates. Separate vertical axes are used because gas volume and electrical energy are different physical quantities and must not be compared on a single scale.
