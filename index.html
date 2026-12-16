@@ -5,15 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="BioGen is an educational cow-dung biogas and energy estimation tool.">
   <meta name="theme-color" content="#123b2e">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
   <title>BioGen | Biogas & Energy Estimator</title>
   <link rel="stylesheet" href="styles.css">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="app.js" defer></script>
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="#" aria-label="BioGen home"><span class="brand-mark">B</span><span>BioGen</span></a>
-    <span class="header-tag">CHEMICAL ENGINEERING • STUDENT EDITION</span>
+    <a class="brand" href="#" aria-label="BioGen home"><span class="brand-mark" aria-hidden="true">♧</span><span>BioGen</span></a>
+    <div class="header-actions"><span class="header-tag">RENEWABLE ENERGY • LEARNING TOOL</span><button id="installButton" class="install-button" type="button" hidden>Install app</button></div>
   </header>
 
   <main class="container">
@@ -21,7 +26,8 @@
       <div>
         <p class="eyebrow">RENEWABLE ENERGY EXPLORER</p>
         <h1>Turn organic waste<br><span>into useful energy.</span></h1>
-        <p class="hero-copy">Explore how cow-dung feedstock can be converted into biogas and estimate its potential energy output using transparent engineering calculations.</p>
+        <p class="hero-copy">A practical learning workspace for exploring how cow dung can become biogas. Adjust the assumptions, understand the calculations and estimate the energy potential.</p>
+        <div class="hero-meta"><span>● Cow-dung feedstock</span><span>● Daily estimates</span><span>● Transparent model</span></div>
       </div>
       <div class="hero-art" aria-hidden="true">
         <div class="sun"></div><div class="plant plant-one"></div><div class="plant plant-two"></div>
@@ -104,6 +110,6 @@
     </section>
   </main>
 
-  <footer><strong>BioGen</strong><span>Educational estimation tool • Not a plant design specification</span></footer>
+  <footer><strong>BioGen</strong><span>Built for learning and early-stage exploration • Not a plant design specification</span></footer>
 </body>
 </html>

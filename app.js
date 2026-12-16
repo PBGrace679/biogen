@@ -5,7 +5,7 @@ const numberFormat = new Intl.NumberFormat("en-NG", {
   maximumFractionDigits: 2
 });
 
-let energyChart;
+
 
 function getInputValues() {
   return {
@@ -69,51 +69,45 @@ function showResults(results) {
 
 function updateChart(results) {
   const canvas = document.getElementById("energyChart");
-  if (!canvas || typeof Chart === "undefined") return;
+  if (!canvas) return;
+  const rect = canvas.getBoundingClientRect();
+  const width = Math.max(280, Math.floor(rect.width || 520));
+  const height = 190;
+  const ratio = window.devicePixelRatio || 1;
+  canvas.width = width * ratio;
+  canvas.height = height * ratio;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(ratio, ratio);
+  ctx.clearRect(0, 0, width, height);
 
-  const chartData = {
-    labels: ["Methane energy", "Potential electricity"],
-    datasets: [{
-      label: "Energy (kWh/day)",
-      data: [results.energyKWhPerDay, results.electricityKWhPerDay],
-      backgroundColor: ["#9bc9a8", "#19734d"],
-      borderRadius: 7,
-      maxBarThickness: 58
-    }]
-  };
-
-  if (energyChart) {
-    energyChart.data = chartData;
-    energyChart.update();
-    return;
+  const values = [results.energyKWhPerDay, results.electricityKWhPerDay];
+  const labels = ["Methane energy", "Potential electricity"];
+  const max = Math.max(...values, 1) * 1.18;
+  const chartLeft = 12, chartRight = width - 12, chartTop = 12, chartBottom = 143;
+  ctx.strokeStyle = "#edf1ed";
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const y = chartTop + (chartBottom - chartTop) * i / 4;
+    ctx.beginPath(); ctx.moveTo(chartLeft, y); ctx.lineTo(chartRight, y); ctx.stroke();
   }
-
-  energyChart = new Chart(canvas, {
-    type: "bar",
-    data: chartData,
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: { display: false },
-        tooltip: {
-          callbacks: {
-            label: context => `${numberFormat.format(context.raw)} kWh/day`
-          }
-        }
-      },
-      scales: {
-        y: {
-          beginAtZero: true,
-          grid: { color: "#edf1ed" },
-          ticks: { color: "#708078", font: { size: 10 } }
-        },
-        x: {
-          grid: { display: false },
-          ticks: { color: "#52645a", font: { size: 10 } }
-        }
-      }
-    }
+  const barWidth = Math.min(74, width * 0.16);
+  const centers = [width * 0.31, width * 0.70];
+  values.forEach((value, i) => {
+    const barHeight = (value / max) * (chartBottom - chartTop);
+    const x = centers[i] - barWidth / 2;
+    const y = chartBottom - barHeight;
+    ctx.fillStyle = i === 0 ? "#9bc9a8" : "#19734d";
+    ctx.beginPath();
+    const radius = 7;
+    ctx.roundRect(x, y, barWidth, barHeight, [radius, radius, 0, 0]);
+    ctx.fill();
+    ctx.fillStyle = "#244236";
+    ctx.font = "600 11px DM Sans, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(numberFormat.format(value), centers[i], Math.max(10, y - 7));
+    ctx.fillStyle = "#52645a";
+    ctx.font = "10px DM Sans, sans-serif";
+    ctx.fillText(labels[i], centers[i], 166);
   });
 }
 
@@ -145,3 +139,36 @@ form.addEventListener("reset", () => {
 
 // Display the demonstration calculation when the page first loads.
 runCalculation();
+
+// Install support: browsers show the prompt only when the app meets PWA criteria.
+let installPrompt;
+const installButton = document.getElementById("installButton");
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  installPrompt = event;
+  if (installButton) installButton.hidden = false;
+});
+if (installButton) {
+  installButton.addEventListener("click", async () => {
+    if (!installPrompt) return;
+    installPrompt.prompt();
+    await installPrompt.userChoice;
+    installPrompt = null;
+    installButton.hidden = true;
+  });
+}
+window.addEventListener("appinstalled", () => {
+  if (installButton) installButton.hidden = true;
+  installPrompt = null;
+});
+
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch(error => {
+      console.warn("BioGen offline support could not be registered:", error);
+    });
+  });
+}
+window.addEventListener("resize", () => {
+  if (form) runCalculation();
+});

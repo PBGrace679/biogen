@@ -80,3 +80,20 @@ footer{background:var(--green-950);color:white;display:flex;justify-content:spac
 footer span{color:#b9d1c3}
 @media(max-width:850px){.hero{grid-template-columns:1fr;padding:37px 7%}.hero-art{height:190px;justify-self:center;width:85%;margin-top:20px}.workspace{grid-template-columns:1fr}.process-grid{grid-template-columns:repeat(2,1fr)}.method-note{grid-template-columns:1fr;gap:15px}}
 @media(max-width:520px){.header-tag{display:none}.hero{margin:23px 0 40px;min-height:auto}.hero h1{font-size:37px}.hero-art{transform:scale(.85);transform-origin:center top;margin-bottom:-20px}.section-heading h2{font-size:21px}.assumption-pill{font-size:9px}.panel{padding:18px}.field-grid{grid-template-columns:1fr;gap:0}.process-grid{grid-template-columns:1fr 1fr}.process-card{padding:15px}.method-note{padding:22px 19px}footer{gap:8px;align-items:flex-start;flex-direction:column}}
+
+/* Refined app shell and install experience */
+.header-actions{display:flex;align-items:center;gap:18px}
+.install-button{border:1px solid rgba(213,239,220,.55);border-radius:8px;padding:9px 14px;background:#b9e5c7;color:#123b2e;font:700 11px "DM Sans",sans-serif;cursor:pointer}
+.install-button:hover{background:#d4efd9}
+.install-button[hidden]{display:none}
+.brand-mark{font-size:25px;line-height:1}
+.hero{box-shadow:0 18px 50px rgba(16,47,37,.12)}
+.hero-meta{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px}
+.hero-meta span{font-size:10px;color:#d8eadc;border:1px solid rgba(216,234,220,.24);border-radius:20px;padding:6px 10px}
+.panel{box-shadow:0 10px 34px rgba(20,55,37,.055)}
+.primary-button:focus-visible,.install-button:focus-visible,.reset-button:focus-visible{outline:3px solid #a9dfb8;outline-offset:3px}
+input:hover{border-color:#b8cfc0}
+.metric-card{transition:transform .18s ease,box-shadow .18s ease}
+.metric-card:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,55,37,.06)}
+@media(max-width:600px){.header-actions{gap:8px}.header-tag{display:none}.install-button{padding:8px 10px}.hero-meta{gap:6px}.hero-meta span{font-size:9px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
