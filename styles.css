@@ -7,7 +7,11 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:"DM Sans",san
 .site-header{height:76px;background:var(--green-950);color:white;display:flex;align-items:center;justify-content:space-between;padding:0 max(5%,calc((100% - 1180px)/2))}
 .brand{display:flex;align-items:center;gap:10px;color:white;text-decoration:none;font:800 23px Manrope,sans-serif;letter-spacing:-.8px}
 .brand-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#b9e5c7;color:var(--green-950);font-size:20px}
+.header-actions{display:flex;align-items:center;gap:18px}
 .header-tag{font-size:10px;letter-spacing:1.6px;color:#b9d1c3;font-weight:700}
+.install-button{border:1px solid rgba(220,242,226,.35);border-radius:9px;background:#d5ebd9;color:#123b2e;padding:9px 13px;font:700 12px "DM Sans",sans-serif;cursor:pointer;white-space:nowrap;transition:.2s}
+.install-button:hover{background:#fff;transform:translateY(-1px)}
+.install-button[hidden]{display:none}
 .container{width:min(1180px,90%);margin:0 auto}
 .hero{margin:42px 0 56px;background:var(--green-900);border-radius:22px;min-height:330px;padding:48px 5%;color:white;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;overflow:hidden;position:relative}
 .eyebrow{font-size:10px;letter-spacing:1.8px;font-weight:700;color:var(--green-600);margin:0 0 9px}
@@ -79,21 +83,4 @@ input:focus{outline:3px solid #dcefe2;border-color:var(--green-600)}
 footer{background:var(--green-950);color:white;display:flex;justify-content:space-between;align-items:center;padding:23px max(5%,calc((100% - 1180px)/2));font-size:11px}
 footer span{color:#b9d1c3}
 @media(max-width:850px){.hero{grid-template-columns:1fr;padding:37px 7%}.hero-art{height:190px;justify-self:center;width:85%;margin-top:20px}.workspace{grid-template-columns:1fr}.process-grid{grid-template-columns:repeat(2,1fr)}.method-note{grid-template-columns:1fr;gap:15px}}
-@media(max-width:520px){.header-tag{display:none}.hero{margin:23px 0 40px;min-height:auto}.hero h1{font-size:37px}.hero-art{transform:scale(.85);transform-origin:center top;margin-bottom:-20px}.section-heading h2{font-size:21px}.assumption-pill{font-size:9px}.panel{padding:18px}.field-grid{grid-template-columns:1fr;gap:0}.process-grid{grid-template-columns:1fr 1fr}.process-card{padding:15px}.method-note{padding:22px 19px}footer{gap:8px;align-items:flex-start;flex-direction:column}}
-
-/* Refined app shell and install experience */
-.header-actions{display:flex;align-items:center;gap:18px}
-.install-button{border:1px solid rgba(213,239,220,.55);border-radius:8px;padding:9px 14px;background:#b9e5c7;color:#123b2e;font:700 11px "DM Sans",sans-serif;cursor:pointer}
-.install-button:hover{background:#d4efd9}
-.install-button[hidden]{display:none}
-.brand-mark{font-size:25px;line-height:1}
-.hero{box-shadow:0 18px 50px rgba(16,47,37,.12)}
-.hero-meta{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px}
-.hero-meta span{font-size:10px;color:#d8eadc;border:1px solid rgba(216,234,220,.24);border-radius:20px;padding:6px 10px}
-.panel{box-shadow:0 10px 34px rgba(20,55,37,.055)}
-.primary-button:focus-visible,.install-button:focus-visible,.reset-button:focus-visible{outline:3px solid #a9dfb8;outline-offset:3px}
-input:hover{border-color:#b8cfc0}
-.metric-card{transition:transform .18s ease,box-shadow .18s ease}
-.metric-card:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,55,37,.06)}
-@media(max-width:600px){.header-actions{gap:8px}.header-tag{display:none}.install-button{padding:8px 10px}.hero-meta{gap:6px}.hero-meta span{font-size:9px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+@media(max-width:520px){.header-tag{display:none}.header-actions{gap:0}.install-button{padding:8px 10px}.hero{margin:23px 0 40px;min-height:auto}.hero h1{font-size:37px}.hero-art{transform:scale(.85);transform-origin:center top;margin-bottom:-20px}.section-heading h2{font-size:21px}.assumption-pill{font-size:9px}.panel{padding:18px}.field-grid{grid-template-columns:1fr;gap:0}.process-grid{grid-template-columns:1fr 1fr}.process-card{padding:15px}.method-note{padding:22px 19px}footer{gap:8px;align-items:flex-start;flex-direction:column}}
